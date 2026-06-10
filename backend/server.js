@@ -1,56 +1,55 @@
-const express = require("express");
-const cors = require("cors");
-require("dotenv").config();
 
-const { GoogleGenerativeAI } = require("@google/generative-ai");
+import "dotenv/config";
+import express from "express";
+import cors from "cors";
+import OpenAI from "openai";
+
 
 const app = express();
 
 // Configure CORS to allow requests from the frontend
 app.use(
-    cors({
+  cors({
     origin: ["http://localhost:5173", "http://localhost:5174"],
     methods: ["GET", "POST"],
     allowedHeaders: ["Content-Type"],
-    }),
+  }),
 );
+
+// Parse incoming JSON automatically
 
 app.use(express.json());
 
-// Create Gemini AI instance
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+// Create OpenAI instance
+const openAI = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
 // Test route
 app.get("/", (req, res) => {
-    res.send("Backend is running!");
+  res.send("Backend is running!");
 });
 
 // Interview API
 app.post("/api/interview", async (req, res) => {
-    try {
+  try {
     const { jobTitle, messages, answerCount } = req.body;
 
     if (!jobTitle || !messages) {
-        return res.status(400).json({
+      return res.status(400).json({
         error: "Job title and messages are required",
-        });
+      });
     }
 
-    // Select Gemini model
-    const model = genAI.getGenerativeModel({
-        model: "gemini-2.5-flash-lite",
-    });
 
     // Prepare conversation history
     const conversationText = messages
-        .slice(-6)
-        .map((msg) => `${msg.sender}: ${msg.text}`)
-        .join("\n");
+      .slice(-6)
+      .map((msg) => `${msg.sender}: ${msg.text}`)
+      .join("\n");
 
     let prompt = "";
 
     if (answerCount >= 6) {
-        prompt = `
+      prompt = `
 You are a professional job interviewer.
 
 The candidate interviewed for this role:
@@ -75,7 +74,7 @@ Include:
 Respond as the AI interviewer.
 `;
     } else {
-        prompt = `
+      prompt = `
 You are a professional job interviewer.
 
 The candidate is interviewing for this role:
@@ -101,25 +100,26 @@ Ask the next best interview question only.
 Respond as the AI interviewer.
 `;
     }
-    // Send prompt to Gemini
-    const result = await model.generateContent(prompt);
-    const reply = result.response.text();
-
-    res.json({ reply });
-    } catch (error) {
-    console.error("Gemini Interview Error:", error);
-
-    res.status(error.status || 500).json({
-        error:
-        error.message ||
-        "AI response failed. Please check Gemini API key or quota.",
-    });
-    }
+    
+// Send prompt to OpenAI
+const result = await openAI.chat.completions.create({model: "gpt-4o-mini",
+messages: [{ role: "user", content: prompt }], 
 });
+
+const reply = result.choices[0].message.content;
+
+        res.json({ reply });     
+      } catch (error) {  
+            console.error("OpenAI Interview Error:", error);   
+                  res.status(error.status || 500).json({error: error.message ||"AI response failed. Please check OpenAI API key or quota.", 
+
+                          });    
+                } });
+
 
 // Server setup
 const PORT = process.env.PORT || 5001;
 
 app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
+  console.log(`Server running on port ${PORT}`);
 });
