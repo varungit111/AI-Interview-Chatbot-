@@ -1,45 +1,98 @@
+/* ========================= */
+/* Full‑page layout          */
+/* ========================= */
 body {
-  border: 2px solid red;
-
-  display: flex;
-
   margin: 0;
   display: flex;
   justify-content: center;
   align-items: center;
   height: 100vh;
   width: 100%;
+  background: radial-gradient(circle at top left, #f4f9fd, #dbebfa);
+  font-family: "Inter", sans-serif;
 }
 
+/* Main container */
 .main {
-  border: 2px solid blue;
   display: flex;
   flex-direction: column;
+  background-color: white;
+
+  /* border: 2px solid blue; */
+  border-radius: 8px;
+  box-shadow: rgba(17, 12, 46, 0.15) 0px 48px 100px 0px;
 
   width: 350px;
-
-  padding: 20px;
-  gap: 50px;
+  gap: 20px;
 }
 
-.jobTitle {
-  border: 3px solid red;
+/* ============================================ */
+/* header styling to make it look like messages */
+/* ============================================ */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 
+  background-color: #a3203629;
+  padding: 8px 12px;
+}
+
+.header img {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.contactBlock {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.header h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.header p {
+  font-size: 0.9rem;
+  margin: 2px 0 0;
+}
+
+/* ============================================ */
+/* Job Title section                            */
+/* ============================================ */
+.jobTitle {
   display: flex;
   justify-content: center;
+  align-items: center;
 
-  gap: 5%;
+  flex-direction: row;
+  gap: 6px;
+  padding: 0 5px;
+
+  font-weight: 550;
 }
 
-/* Message box and input - Main process */
-.messageContainer {
-  border: 2px solid #133155;
+.jobTitle input {
+  width: 70%;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #390e0e;
+  font-size: 1rem;
+}
 
+/* ======================================== */
+/* Message box and input - Main process     */
+/* ======================================== */
+.messageContainer {
+  box-shadow: rgba(0, 0, 0, 0.06) 0px 2px 4px 0px inset;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
 
-  height: 40vh;
+  height: 50vh;
   padding: 10px;
   box-sizing: border-box;
 
@@ -48,48 +101,95 @@ body {
 
 .messageAI {
   display: inline-block;
-  background-color: #522377;
+  background-color: #1d11c2;
   color: aliceblue;
-  border-radius: 6px;
 
-  padding: 5px;
+  padding: 8px 12px;
   margin-right: 2em;
+  margin-bottom: 10px;
 
   max-width: 90%;
   word-wrap: break-word;
   overflow-wrap: break-word;
-  white-space: normal;
 
   border-radius: 12px;
+  box-shadow:
+    rgba(0, 0, 0, 0.1) 0px 0px 5px 0px,
+    rgba(0, 0, 0, 0.1) 0px 0px 1px 0px;
+
+  animation: messagePopUp 0.25s ease forwards;
 }
 
 .messageUser {
   display: inline-block;
   align-self: flex-end;
 
-  background-color: rgb(210, 210, 251);
-  border-radius: 6px;
+  background: #a3203629;
 
-  padding: 5px;
+  padding: 8px 12px;
   margin-left: 2em;
+  margin-bottom: 10px;
 
   max-width: 90%;
   word-wrap: break-word;
   overflow-wrap: break-word;
-  white-space: normal;
+
   border-radius: 12px;
+  box-shadow:
+    rgba(0, 0, 0, 0.1) 0px 0px 5px 0px,
+    rgba(0, 0, 0, 0.1) 0px 0px 1px 0px;
+  animation: messagePopUp 0.25s ease forwards;
 }
 
+/* Pop‑in animation */
+@keyframes messagePopUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ==================================== */
 /* User's reply to the chat - input box */
+/* ==================================== */
+
 .inputForm {
   display: flex;
-  justify-content: center;
+  align-items: center;
+  gap: 10px;
+
+  padding: 10px 14px;
+  border-radius: 30px;
+  border: 1px solid #ccc;
+
+  margin: 0 10px 10px;
+  background: white;
 }
 
-.submitBtn {
-  border-color: 2px solid #133155;
-  background-color: rgb(210, 210, 251);
+/* Message input */
+.messageInput {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 1em;
+  resize: none;
 }
-.submitBtn:hover {
-  background-color: rgb(167, 167, 243);
+
+.sendBtn {
+  background: #007bff;
+  color: white;
+
+  border: none;
+  padding: 10px 10px;
+  border-radius: 50%;
+
+  font-size: 1rem;
+  cursor: pointer;
+}
+.sendBtn:hover {
+  background: #0066d6;
 }
