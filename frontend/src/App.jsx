@@ -1,122 +1,71 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import React, { useRef, useEffect, useState } from "react";
+import styles from "./App.module.css";
 
 function App() {
-  const [count, setCount] = useState(0)
+  // ===============================================================
+  // Hard‑coding the initial messages into useState rather than HTML
+  // ===============================================================
+  const [messages, setMessages] = useState([
+    { text: "Tell me about yourself...", sender: "ai" },
+    { text: "I'm ready!", sender: "user" },
+  ]);
+
+  // This handles the user's input message
+  const [userMessage, setUserMessage] = useState("");
+
+  // =========================================================
+  // Handles the form submission when the user sends a message
+  // =========================================================
+  function handleSubmit(e) {
+    e.preventDefault();
+
+    // Keeps the previous messages and adds the new message to the chat
+    setMessages((prev) => [...prev, { text: userMessage, sender: "user" }]);
+
+    // Clears the input area
+    setUserMessage("");
+  }
+  // =========================================================
+
+  // Handles Autoscroll when messaging
+  const messagesEndRef = useRef(null);
+
+  // Auto-scroll with additional messages
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+      <main className={styles.main}>
+        <h1>brAIn-bot Interviewer</h1>
 
-      <div className="ticks"></div>
+        {/* Job title input */}
+        <form className={styles.jobTitle}>
+          Job Title:
+          <input type="text" />
+        </form>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+        {/* Chat messages */}
+        <div className={styles.messageContainer}>
+          {messages.map((message, index) => (
+            <p key={index} className={message.sender === "ai" ? styles.messageAI : styles.messageUser}>
+              {message.text}
+            </p>
+          ))}
+          {/* Autoscroll Element */}
+          <div ref={messagesEndRef} />
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+        {/* Where the user types their reply and submits it */}
+        <form className={styles.inputForm} onSubmit={handleSubmit}>
+          <input type="text" placeholder="Message" value={userMessage} onChange={(e) => setUserMessage(e.target.value)} />
+
+          <input type="submit" value="Send" className={styles.submitBtn} />
+        </form>
+      </main>
     </>
-  )
+  );
 }
 
-export default App
+export default App;
