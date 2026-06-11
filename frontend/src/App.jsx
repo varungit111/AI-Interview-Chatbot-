@@ -8,29 +8,20 @@ import ChatbotPopup from "./components/ChatbotPopup.jsx";
 import { botsReply } from "./components/botsReply.js";
 
 function App() {
-  // =====================
-  // ChatBot Popup
-  // =====================
   const [showChatbot, setShowChatbot] = useState(false);
-  // =====================
-  // Job Title State
-  // =====================
   const [jobTitle, setJobTitle] = useState("");
-
-  // =====================
-  // Chat History (OpenAI format)
-  // =====================
   const [chatHistory, setChatHistory] = useState([]);
 
   // This handles the user's input message
   const [userMessage, setUserMessage] = useState("");
 
-  // API URL
-  const API_URL = "http://localhost:3000/api/interview";
+  // Tracks how many answers the user has given
+  const [answerCount, setAnswerCount] = useState(0);
 
-  // =====================
+  // API URL
+  const API_URL = "http://localhost:5001/api/interview";
+
   // Handle Job Title Submit
-  // =====================
   const handleJobTitleSubmit = (e) => {
     e.preventDefault();
 
@@ -43,9 +34,12 @@ function App() {
     setChatHistory([
       {
         role: "assistant",
-        text: `Great — let's begin your ${jobTitle} interview.`,
+        text: `Tell me about yourself.`,
       },
     ]);
+
+    // Reset answer count
+    setAnswerCount(0);
   };
 
   // =========================================================
@@ -61,15 +55,23 @@ function App() {
 
     if (!userMessage.trim()) return;
 
-    // Add user message + temporary "Thinking..."
-    const newHistory = [...chatHistory, { role: "user", text: userMessage }, { role: "assistant", text: "Thinking..." }];
+    // Add user message
+    const updatedHistory = [...chatHistory, { role: "user", text: userMessage }];
 
-    setChatHistory(newHistory);
+    setChatHistory(updatedHistory);
+
+    // Increment answer count BEFORE sending to backend
+    const newCount = answerCount + 1;
+    setAnswerCount(newCount);
+
+    // Add temporary "Thinking..."
+    setChatHistory((prev) => [...prev, { role: "assistant", text: "Thinking..." }]);
 
     // API logic moved to separate file
     await botsReply({
-      history: newHistory,
+      history: updatedHistory,
       jobTitle,
+      answerCount: newCount,
       API_URL,
       setChatHistory,
     });
