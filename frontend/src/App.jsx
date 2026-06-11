@@ -55,14 +55,12 @@ function App() {
 
     if (!userMessage.trim()) return;
 
-    // Add user message
-    const updatedHistory = [...chatHistory, { role: "user", text: userMessage }];
-
-    setChatHistory(updatedHistory);
-
-    // Increment answer count BEFORE sending to backend
-    const newCount = answerCount + 1;
-    setAnswerCount(newCount);
+    // Add user message + temporary "Thinking..."
+    const newHistory = [
+      ...chatHistory,
+      { role: "user", text: userMessage },
+      { role: "assistant", text: "Thinking..." },
+    ];
 
     // Add temporary "Thinking..."
     setChatHistory((prev) => [...prev, { role: "assistant", text: "Thinking..." }]);
@@ -103,13 +101,25 @@ function App() {
           {/* Job title input */}
           <form className={styles.jobTitle} onSubmit={handleJobTitleSubmit}>
             <label>Job Title:</label>
-            <input type="text" value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} placeholder="e.g., Junior Developer" />
+            <input
+              type="text"
+              value={jobTitle}
+              onChange={(e) => setJobTitle(e.target.value)}
+              placeholder="e.g., Junior Developer"
+            />
           </form>
 
           {/* Messages Container */}
           <div className={styles.messageContainer}>
             {chatHistory.map((message, index) => (
-              <p key={index} className={message.role === "assistant" ? styles.messageAI : styles.messageUser}>
+              <p
+                key={index}
+                className={
+                  message.role === "assistant"
+                    ? styles.messageAI
+                    : styles.messageUser
+                }
+              >
                 {message.text}
               </p>
             ))}
