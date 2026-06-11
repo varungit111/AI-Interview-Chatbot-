@@ -8,29 +8,20 @@ import ChatbotPopup from "./components/ChatbotPopup.jsx";
 import { botsReply } from "./components/botsReply.js";
 
 function App() {
-  // =====================
-  // ChatBot Popup
-  // =====================
   const [showChatbot, setShowChatbot] = useState(false);
-  // =====================
-  // Job Title State
-  // =====================
   const [jobTitle, setJobTitle] = useState("");
-
-  // =====================
-  // Chat History (OpenAI format)
-  // =====================
   const [chatHistory, setChatHistory] = useState([]);
 
   // This handles the user's input message
   const [userMessage, setUserMessage] = useState("");
 
+  // Tracks how many answers the user has given
+  const [answerCount, setAnswerCount] = useState(0);
+
   // API URL
   const API_URL = "http://localhost:5001/api/interview";
 
-  // =====================
   // Handle Job Title Submit
-  // =====================
   const handleJobTitleSubmit = (e) => {
     e.preventDefault();
 
@@ -43,9 +34,12 @@ function App() {
     setChatHistory([
       {
         role: "assistant",
-        text: `Great — let's begin your ${jobTitle} interview.`,
+        text: `Tell me about yourself.`,
       },
     ]);
+
+    // Reset answer count
+    setAnswerCount(0);
   };
 
   // =========================================================
@@ -68,12 +62,14 @@ function App() {
       { role: "assistant", text: "Thinking..." },
     ];
 
-    setChatHistory(newHistory);
+    // Add temporary "Thinking..."
+    setChatHistory((prev) => [...prev, { role: "assistant", text: "Thinking..." }]);
 
     // API logic moved to separate file
     await botsReply({
-      history: newHistory,
+      history: updatedHistory,
       jobTitle,
+      answerCount: newCount,
       API_URL,
       setChatHistory,
     });

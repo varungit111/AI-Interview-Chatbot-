@@ -20,6 +20,13 @@ export async function botsReply({
     }));
 
   try {
+    // Convert frontend chat history -> backend format
+    const formattedHistory = history.map(({ role, text }) => ({
+      sender: role,
+      text,
+    }));
+
+    // Send request to backend
     const response = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
