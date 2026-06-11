@@ -26,7 +26,7 @@ function App() {
   const [userMessage, setUserMessage] = useState("");
 
   // API URL
-  const API_URL = "http://localhost:3000/api/interview";
+  const API_URL = "http://localhost:5001/api/interview";
 
   // =====================
   // Handle Job Title Submit
@@ -62,7 +62,11 @@ function App() {
     if (!userMessage.trim()) return;
 
     // Add user message + temporary "Thinking..."
-    const newHistory = [...chatHistory, { role: "user", text: userMessage }, { role: "assistant", text: "Thinking..." }];
+    const newHistory = [
+      ...chatHistory,
+      { role: "user", text: userMessage },
+      { role: "assistant", text: "Thinking..." },
+    ];
 
     setChatHistory(newHistory);
 
@@ -101,13 +105,25 @@ function App() {
           {/* Job title input */}
           <form className={styles.jobTitle} onSubmit={handleJobTitleSubmit}>
             <label>Job Title:</label>
-            <input type="text" value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} placeholder="e.g., Junior Developer" />
+            <input
+              type="text"
+              value={jobTitle}
+              onChange={(e) => setJobTitle(e.target.value)}
+              placeholder="e.g., Junior Developer"
+            />
           </form>
 
           {/* Messages Container */}
           <div className={styles.messageContainer}>
             {chatHistory.map((message, index) => (
-              <p key={index} className={message.role === "assistant" ? styles.messageAI : styles.messageUser}>
+              <p
+                key={index}
+                className={
+                  message.role === "assistant"
+                    ? styles.messageAI
+                    : styles.messageUser
+                }
+              >
                 {message.text}
               </p>
             ))}

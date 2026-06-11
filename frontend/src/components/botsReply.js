@@ -1,41 +1,41 @@
 // =============================
-// Handles OpenAI GPT‑5.4‑mini API calls
+// Handles API calls to our backend interview endpoint
 // =============================
 
-export async function botsReply({ history, jobTitle, API_URL, setChatHistory }) {
-  // Convert into OpenAI format
-  const formattedHistory = history.map(({ role, text }) => ({
-    role,
-    content: text,
-  }));
+export async function botsReply({
+  history,
+  jobTitle,
+  API_URL,
+  setChatHistory,
+}) {
+  // Count how many times the user has answered
+  const answerCount = history.filter((msg) => msg.role === "user").length;
 
-  // prompt
-  const systemInstruction = {
-    role: "system",
-    content: `You are an expert technical interviewer. Conduct a professional, realistic job interview for the position of "${jobTitle}".
-- Ask exactly ONE interview question at a time.
-- Wait for the user's answer before asking the next question.
-- Provide brief, constructive feedback if needed.
-- Stay strictly in character as a professional interviewer.`,
-  };
-
-  const fullPayload = [systemInstruction, ...formattedHistory];
+  // Format messages for your backend
+  const messages = history
+    .filter((msg) => msg.text !== "Thinking...")
+    .map(({ role, text }) => ({
+      sender: role === "user" ? "Candidate" : "Interviewer",
+      text,
+    }));
 
   try {
     const response = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "gpt-5.4-mini",
-        messages: fullPayload,
-      }),
+      body: JSON.stringify({ jobTitle, messages, answerCount }),
     });
 
     const data = await response.json();
-    const aiText = data.choices[0].message.content.trim();
+
+    // Read the reply from our backend
+    const aiText = data.reply;
 
     // Replace "Thinking..." with AI reply
-    setChatHistory((prev) => [...prev.filter((msg) => msg.text !== "Thinking..."), { role: "assistant", text: aiText }]);
+    setChatHistory((prev) => [
+      ...prev.filter((msg) => msg.text !== "Thinking..."),
+      { role: "assistant", text: aiText },
+    ]);
   } catch (error) {
     console.error("API Error:", error);
 
